@@ -1,4 +1,4 @@
-import {personalClasses,validatePersonalClass,financingDeductions} from './pricing.mjs?v=55beafea17d198d4';
+import {personalClasses,validatePersonalClass,financingDeductions} from './pricing.mjs?v=40adbb68940cc3cd';
 export const ranks = {
  'جندي / جندي أول':[44,44], 'عريف':[46,46], 'وكيل رقيب':[48,48], 'رقيب / رقيب أول':[50,50], 'رئيس رقباء':[52,52],
  'ملازم / ملازم أول':[44,42], 'نقيب':[48,46], 'رائد':[50,48], 'مقدم':[52,50], 'عقيد':[54,52], 'عميد':[56,54], 'لواء':[58,56]
@@ -129,7 +129,7 @@ export function estimatePension(x){
 }
 export function calculatePersonal(x) {
  validateBirth(x);
- validatePersonalClass(x.sector,x.income);
+ validatePersonalClass(x.pricingSector??x.sector,x.income);
  const retirementAge=retirementAgeFor(x);
  const retired=retirementAge===null;
  const months=Math.min(x.term,personalMonthsAvailable(x,retirementAge));
