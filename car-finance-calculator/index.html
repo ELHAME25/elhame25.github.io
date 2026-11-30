@@ -119,7 +119,7 @@ function renderReport(en = false) {
   report.dir = en ? 'ltr' : 'rtl';
   const name = $('clientName').value.trim();
   const head = element('div', undefined, 'reportHead');
-  head.append(element('h2', label('حسبة العميل', 'Client Financing Summary') + (name ? ': ' + name : '')),
+  head.append(element('h2', label('حسبة العميل' + (name ? ': ' : ''), 'Client Financing Summary:') + (name ? (en ? ' ' : '') + name : '')),
     element('span', label('تمويل السيارات 50/50 · 24 شهرًا', '50/50 Auto Financing · 24 months'), 'product-title'));
   const metrics = element('dl', undefined, 'resultMetrics');
   const rows = [
