@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#230871">
+<title>حاسبة تمويل السيارات</title>
+<link rel="stylesheet" href="../finance-calculator/style.css?v=9704950ff3fe674f">
+<link rel="icon" href="../finance-calculator/icon.svg?v=riyad1" type="image/svg+xml">
+<style>
+.car-shell{max-width:990px}.car-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.car-fields small{font-weight:400}.car-example{margin-inline-start:auto}.car-dialog-field{display:grid;gap:6px;margin-block:14px}.car-files{list-style:none;padding:0;margin:0}.car-files li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere;margin-block:6px}.car-files a{color:var(--teal)}.car-table td:nth-child(n+2){text-align:center}.car-actions{display:flex;justify-content:flex-end}.car-status{font-size:.82rem;margin-top:8px}.car-report .reportRequirements{margin-top:14px}.car-report .reportDisclaimer{display:block;margin-top:14px;color:#58546e;font-size:.82rem}.car-report .reportIdentity{flex-wrap:wrap}.car-report .resultMetrics[dir=ltr]{direction:ltr}
+@media(max-width:700px){.car-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.car-files li{font-size:.85rem}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="wordmark" href="./">حاسبة تمويل السيارات</a></div></header>
+<main class="app-shell car-shell">
+<form class="panel identity-panel" id="identityPanel">
+<div class="identity-grid">
+<label>مسؤول المبيعات<input id="advisor" maxlength="100" autocomplete="off"></label>
+<label>رقم الجوال<input id="phone" type="tel" maxlength="30" inputmode="tel" dir="ltr" autocomplete="off"></label>
+<label>اسم العميل<input id="clientName" maxlength="100" autocomplete="off"></label>
+</div>
+<button class="primary-button start-calculation" type="submit">اذهب للاحتساب ←</button>
+</form>
+<section id="calculationPage" hidden>
+<div class="calculation-actions"><button type="button" class="new-client" id="newClient"><span>＋</span> عميل جديد</button></div>
+<nav class="product-nav" aria-label="التمويل"><button type="button" aria-pressed="true">السيارات 50/50</button></nav>
+<section class="panel client-panel">
+<div class="panel-heading"><h1>بيانات التمويل</h1><button type="button" class="text-button car-example" id="example">تجربة المثال</button></div>
+<form id="terms" class="client-grid car-fields">
+<label>سعر السيارة<input id="price" type="text" data-number inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="ريال"></label>
+<label>هامش الربح السنوي %<input id="rate" type="text" data-number inputmode="decimal" dir="ltr" lang="en" autocomplete="off"></label>
+<label>مبلغ التأمين التقديري<input id="insurance" type="text" data-number inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="ريال"><small>أدخل مبلغ التأمين لكامل المدة حسب حالة العميل.</small></label>
+<label>مدة التمويل بالأشهر<input type="text" value="24" dir="ltr" readonly></label>
+<label>تاريخ بداية التمويل (اختياري)<input id="startDate" type="date" dir="ltr" lang="en"></label>
+<label>يوم ورود الراتب (اختياري)<input id="payroll" type="number" min="1" max="31" step="1" dir="ltr" inputmode="numeric"></label>
+</form>
+</section>
+<p class="validation" id="message" role="status">أدخل سعر السيارة وهامش الربح ومبلغ التأمين لعرض الحسبة.</p>
+<section class="panel result-panel" id="resultPanel" hidden>
+<div id="report" class="car-report" aria-live="polite"></div>
+<div class="report-toolbar"><button type="button" id="prepareShare" class="report-share-button">مشاركة الملف / تنزيل<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg></button></div>
+</section>
+</section>
+</main>
+<dialog id="sharingDialog">
+<div class="panel-heading"><h2>مشاركة الملف</h2><button type="button" id="closeSharing" class="text-button">إغلاق</button></div>
+<div class="sharing-language"><span>لغة التقرير</span><button type="button" id="reportEnglish" class="support-switch" role="switch" aria-checked="false"><span>English</span><span class="switch-track" aria-hidden="true"></span></button></div>
+<label class="car-dialog-field">الملاحظات<textarea id="notes" rows="2" maxlength="1500"></textarea></label>
+<label class="car-dialog-field">المتطلبات<textarea id="requirements" rows="2" maxlength="1500"></textarea></label>
+<label class="car-dialog-field">إضافة مرفقات<input id="attachments" type="file" multiple></label>
+<ul class="car-files" id="attachmentList"></ul>
+<p class="car-status" id="pdfStatus" role="status"></p>
+<div class="result-actions"><a id="openPdf" hidden target="_blank" rel="noopener">فتح PDF</a><button type="button" id="sharePdf" class="secondary-button" hidden>مشاركة التقرير</button><button type="button" class="primary-button" id="download">تنزيل PDF<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg></button></div>
+</dialog>
+<footer class="site-footer">إعـداد : خالـد الماطــر<br><bdi>7008068</bdi></footer>
+<script type="module">
+import {prepareReport, downloadReport, shareReport, invalidateReport} from '../finance-calculator/pdf.mjs?v=2010e1a013c6bf5e';
+
+const $ = id => document.getElementById(id);
+const amount = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const dates = new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric'});
+const notes = $('notes');
+const requirements = $('requirements');
+const dialog = $('sharingDialog');
+const share = $('sharePdf');
+const files = new Map();
+let quote, reportFile, revision = 0, pdfTimer;
+const baseTitle = document.title;
+
+function number(id) {
+  const raw = $(id).value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,٬\s]/g, '').replace(/٫/g, '.');
+  return /^(?:\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+}
+
+function calculate(price, rate, insurance) {
+  const priceCents = Math.round(price * 100);
+  const financing = Math.floor((priceCents + 1) / 2);
+  const premium = Math.round(insurance * 100);
+  const profit = Math.round(financing * rate * 2 / 100);
+  const admin = Math.floor((financing + 50) / 100);
+  const vat = Math.floor((admin * 15 + 50) / 100);
+  const upfront = priceCents - financing + premium;
+  const final = financing + profit;
+  const total = upfront + final + admin + vat;
+  return {priceCents, financing, premium, profit, admin, vat, upfront, final, total, extra: total - priceCents, rate};
+}
+
+function element(tag, content, css) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (css) node.className = css;
+  return node;
+}
+
+function paymentDates() {
+  const value = $('startDate').value;
+  if (!value) return [];
+  const start = new Date(value + 'T00:00:00Z');
+  if (!Number.isFinite(start.getTime())) return [];
+  const lastDay = start.getUTCDate();
+  const end = new Date(start);
+  end.setUTCDate(1);
+  end.setUTCMonth(end.getUTCMonth() + 24);
+  const endOfMonth = new Date(end);
+  endOfMonth.setUTCMonth(endOfMonth.getUTCMonth() + 1, 0);
+  end.setUTCDate(Math.min(lastDay, endOfMonth.getUTCDate()));
+  return [dates.format(start), dates.format(end)];
+}
+
+function renderReport(en = false) {
+  const label = (ar, eng) => en ? eng : ar;
+  const sar = cents => amount.format(cents / 100) + label(' ريال', ' SAR');
+  const report = element('div');
+  report.lang = en ? 'en' : 'ar';
+  report.dir = en ? 'ltr' : 'rtl';
+  const name = $('clientName').value.trim();
+  const head = element('div', undefined, 'reportHead');
+  head.append(element('h2', label('حسبة العميل', 'Client Financing Summary') + (name ? ': ' + name : '')),
+    element('span', label('تمويل السيارات 50/50 · 24 شهرًا', '50/50 Auto Financing · 24 months'), 'product-title'));
+  const metrics = element('dl', undefined, 'resultMetrics');
+  const rows = [
+    ['سعر السيارة', 'Car price', sar(quote.priceCents)],
+    ['مبلغ التمويل', 'Financing amount', sar(quote.financing)],
+    ['هامش الربح السنوي', 'Annual profit rate', quote.rate + '%'],
+    ['إجمالي الربح عن سنتين', 'Total profit over two years', sar(quote.profit)],
+    ['مبلغ التأمين التقديري', 'Estimated insurance', sar(quote.premium)],
+    ['الرسوم الإدارية', 'Administration fee', sar(quote.admin)],
+    ['ضريبة الرسوم الإدارية', 'VAT on administration fee', sar(quote.vat)],
+    ['الرسوم الإدارية شاملة الضريبة', 'Administration fee including VAT', sar(quote.admin + quote.vat)],
+    ['إجمالي المدفوع', 'Total amount payable', sar(quote.total), true],
+    ['التكلفة فوق سعر السيارة', 'Total cost above car price', sar(quote.extra)],
+  ];
+  const payroll = $('payroll');
+  if (payroll.value && payroll.validity.valid) rows.push(['يوم ورود الراتب', 'Payroll day', payroll.value]);
+  for (const [ar, eng, value, emphasized] of rows) {
+    const row = element('div', undefined, emphasized ? 'personal-installment-row' : '');
+    row.append(element('dt', label(ar, eng)), element('dd', value));
+    metrics.append(row);
+  }
+  const periods = element('section', undefined, 'car-payment-section');
+  const table = element('table', undefined, 'schedule desktop-schedule car-table');
+  const headings = table.createTHead().insertRow();
+  for (const title of [label('الدفعة', 'Payment'), label('التوقيت', 'Timing'), label('المبلغ', 'Amount')]) {
+    const th = element('th', title); th.scope = 'col'; headings.append(th);
+  }
+  const body = table.createTBody();
+  const [start, end] = paymentDates();
+  for (const [title, timing, value] of [
+    [label('المقدمة شاملة التأمين', 'Down payment with insurance'), start || label('عند البداية', 'At commencement'), quote.upfront],
+    [label('الدفعة الأخيرة', 'Balloon payment'), end ? end + label(' (تقديري)', ' (estimated)') : label('بعد 24 شهرًا', 'After 24 months'), quote.final],
+  ]) {
+    const row = body.insertRow();
+    row.append(element('td', title), element('td', timing, 'duration-cell'), element('td', sar(value), 'payment-cell'));
+  }
+  const onMobile = element('div', undefined, 'phase-cards');
+  for (const [title, timing, value] of [...body.rows].map(row => [...row.cells].map(cell => cell.textContent))) {
+    const card = element('div', undefined, 'phase-card');
+    const wrapper = element('div', undefined, 'phase-card-top');
+    const h4 = element('h4', title); h4.append(element('small', timing));
+    wrapper.append(h4, element('strong', value)); card.append(wrapper); onMobile.append(card);
+  }
+  periods.append(element('h3', label('الدفعات', 'Payments'), 'report-section-title'), table, onMobile);
+  const columns = element('div', undefined, 'reportColumns'); columns.append(metrics, periods);
+  report.append(head, columns);
+  const disclaimer = element('div', undefined, 'reportDisclaimer');
+  disclaimer.append(element('p', label('الدفعات تقديرية. تظهر الرسوم الإدارية كبند مستقل.', 'Payments are indicative. Administration fees are shown separately.')));
+  report.append(disclaimer);
+  for (const [input, style, title] of [[requirements, 'reportRequirements reportNotes', label('المتطلبات', 'Required documents')],
+    [notes, 'reportNotes', label('الملاحظات', 'Notes')]]) {
+    if (!input.value.trim()) continue;
+    const block = element('div', undefined, style);
+    block.append(element('h3', title), element('p', input.value.trim()));
+    report.append(block);
+  }
+  const identity = element('dl', undefined, 'reportIdentity');
+  for (const [id, title] of [['advisor', label('مسؤول المبيعات', 'Sales advisor')], ['phone', label('رقم الجوال', 'Mobile number')]]) {
+    if (!$(id).value.trim()) continue;
+    const row = element('div'); row.append(element('dt', title), element('dd', $(id).value.trim())); identity.append(row);
+  }
+  if (identity.children.length) report.append(identity);
+  return report;
+}
+
+function refresh() {
+  const price = number('price'), rate = number('rate'), insurance = number('insurance');
+  const valid = Number.isFinite(price) && price >= .01 && price <= 100000000 && Number.isFinite(rate) &&
+    rate <= 100 && Number.isFinite(insurance) && insurance <= 100000000 && $('payroll').validity.valid;
+  $('resultPanel').hidden = !valid;
+  $('message').hidden = valid;
+  if (!valid) { quote = undefined; $('report').replaceChildren(); return; }
+  quote = calculate(price, rate, insurance);
+  $('report').replaceChildren(renderReport());
+}
+
+function showCalculation(open) {
+  $('identityPanel').hidden = open; $('calculationPage').hidden = !open;
+  window.scrollTo({top: 0});
+}
+
+function showShareOption() {
+  const items = reportFile ? [reportFile, ...[...files.values()].map(item => item.file)] : [];
+  share.hidden = !items.length || !navigator.canShare?.({files: items});
+  share.textContent = files.size ? 'مشاركة التقرير والمرفقات' : 'مشاركة التقرير';
+}
+
+function clearPdf() {
+  clearTimeout(pdfTimer);
+  revision++;
+  reportFile = undefined;
+  invalidateReport();
+  document.title = baseTitle;
+  share.hidden = true;
+}
+
+async function buildPdf() {
+  const ticket = revision;
+  if (!quote || !dialog.open) return;
+  $('pdfStatus').textContent = 'جارٍ تجهيز التقرير…';
+  try {
+    await Promise.all([document.fonts.load('12px Arabic'), document.fonts.load('bold 12px Arabic')]);
+    if (revision !== ticket || !dialog.open) return;
+    prepareReport(renderReport($('reportEnglish').getAttribute('aria-checked') === 'true'));
+    share.hidden = true;
+    const link = $('openPdf');
+    const blob = await (await fetch(link.href)).blob();
+    if (revision !== ticket || !dialog.open) return;
+    reportFile = new File([blob], link.download, {type: 'application/pdf'});
+    $('pdfStatus').textContent = '';
+    showShareOption();
+  } catch (error) {
+    if (revision !== ticket) return;
+    $('pdfStatus').textContent = 'تعذّر تجهيز التقرير. أغلق النافذة وافتحها مرة أخرى.';
+  }
+}
+
+function queuePdf() {
+  clearPdf();
+  pdfTimer = setTimeout(buildPdf, 160);
+}
+
+function showAttachments() {
+  $('attachmentList').replaceChildren();
+  for (const [key, item] of files) {
+    const row = element('li');
+    const link = element('a', item.file.name); link.href = item.url; link.download = item.file.name;
+    const remove = element('button', 'إزالة', 'text-button'); remove.type = 'button';
+    remove.addEventListener('click', () => { URL.revokeObjectURL(item.url); files.delete(key); showAttachments(); });
+    row.append(link, remove); $('attachmentList').append(row);
+  }
+  showShareOption();
+}
+
+$('identityPanel').addEventListener('submit', event => { event.preventDefault(); showCalculation(true); refresh(); });
+$('terms').addEventListener('submit', event => event.preventDefault());
+$('terms').addEventListener('input', refresh);
+$('example').addEventListener('click', () => {
+  Object.entries({price:'133,900', rate:'6.49', insurance:'10,000', startDate:'2022-12-06', payroll:'27'})
+    .forEach(([id, value]) => { $(id).value = value; });
+  refresh();
+});
+$('prepareShare').addEventListener('click', () => { dialog.showModal(); queuePdf(); });
+$('closeSharing').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', clearPdf);
+[notes, requirements].forEach(input => input.addEventListener('input', queuePdf));
+$('reportEnglish').addEventListener('click', event => {
+  const button = event.currentTarget;
+  button.setAttribute('aria-checked', String(button.getAttribute('aria-checked') !== 'true'));
+  queuePdf();
+});
+$('download').addEventListener('click', () => downloadReport());
+$('attachments').addEventListener('change', event => {
+  for (const file of event.target.files) {
+    const key = JSON.stringify([file.name, file.lastModified, file.size, file.type]);
+    if (!files.has(key)) files.set(key, {file, url: URL.createObjectURL(file)});
+  }
+  event.target.value = '';
+  showAttachments();
+});
+share.addEventListener('click', async () => {
+  if (!reportFile) return;
+  if (!files.size) { await shareReport(); return; }
+  try { await navigator.share({title: reportFile.name, files: [reportFile, ...[...files.values()].map(item => item.file)]}); }
+  catch (error) { if (error.name !== 'AbortError') $('pdfStatus').textContent = 'تعذّرت المشاركة. يمكنك تنزيل التقرير والمرفقات من النافذة.'; }
+});
+$('newClient').addEventListener('click', () => {
+  $('clientName').value = '';
+  $('terms').reset(); notes.value = ''; requirements.value = '';
+  $('reportEnglish').setAttribute('aria-checked', 'false');
+  for (const item of files.values()) URL.revokeObjectURL(item.url);
+  files.clear(); clearPdf(); showAttachments(); refresh(); showCalculation(false); $('clientName').focus();
+});
+</script>
+</body>
+</html>
