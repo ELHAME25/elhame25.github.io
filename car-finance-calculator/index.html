@@ -16,12 +16,7 @@
 .car-status:empty{display:none}
 .car-status{font-size:.82rem;margin-top:8px}
 #terms input[type=text]{height:46px;min-height:46px}
-#terms .repayment-date{text-align:left;padding-left:10px;padding-right:29px}
-.input-control:has(>.repayment-date)>.clear-field{left:auto;right:3px}
-#report .car-payments col:first-child{width:52%}
-#report .car-payments col:nth-child(2){width:29%}
-#report .car-payments col:last-child{width:19%}
-@media(max-width:600px){#report .car-payments col:first-child{width:44%}#report .car-payments col:last-child{width:27%}}
+#report .car-payments :is(th,td):first-child{width:52%}
 </style>
 </head>
 <body>
@@ -39,14 +34,12 @@
 <div class="calculation-actions"><button type="button" class="new-client" id="newClient"><span>＋</span> عميل جديد</button></div>
 <nav class="product-nav" aria-label="التمويل"><button type="button" aria-pressed="true">السيارات 50/50</button></nav>
 <div class="calculator-grid"><section class="panel client-panel">
-<div class="panel-heading"><h1>بيانات التمويل</h1><button type="button" class="text-button" id="example">تجربة المثال</button></div>
+<div class="panel-heading"><h1>بيانات التمويل</h1></div>
 <form id="terms" class="client-grid">
 <label>سعر السيارة<input id="price" type="text" data-number inputmode="decimal" dir="ltr" lang="en" autocomplete="off"></label>
 <label>هامش الربح السنوي %<input id="rate" type="text" data-number inputmode="decimal" dir="ltr" lang="en" autocomplete="off"></label>
 <label>مبلغ التأمين التقديري<input id="insurance" type="text" data-number inputmode="decimal" dir="ltr" lang="en" autocomplete="off"></label>
 <label>مدة التمويل بالأشهر<input type="text" value="24" data-number="integer" dir="ltr" lang="en" readonly></label>
-<label>تاريخ بداية التمويل<input id="startDate" class="repayment-date" type="text" inputmode="numeric" maxlength="10" dir="ltr" lang="en" autocomplete="off"></label>
-<label>يوم ورود الراتب<input id="payroll" type="text" data-number="integer" maxlength="2" dir="ltr" lang="en" inputmode="numeric" autocomplete="off"></label>
 </form>
 </section></div>
 <section class="panel result-panel" id="resultPanel" hidden>
@@ -71,7 +64,6 @@ import {prepareReport, downloadReport, shareReport, invalidateReport} from '../f
 
 const $ = id => document.getElementById(id);
 const amount = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const dates = new Intl.DateTimeFormat('en-GB-u-nu-latn', {timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric'});
 const wholeAmount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0});
 const notes = $('notes');
 const requirements = $('requirements');
@@ -98,10 +90,7 @@ function number(id) {
 function formatField(event) {
   const field = event.currentTarget;
   let formatted = asciiDigits(field.value);
-  if (field.id === 'startDate') {
-    const digits = formatted.replace(/\D/g, '').slice(0, 8);
-    formatted = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('-');
-  } else if (field.id === 'price' || field.id === 'insurance') {
+  if (field.id === 'price' || field.id === 'insurance') {
     const parts = /^(\d+)(?:\.(\d*))?$/.exec(numericText(formatted));
     if (parts) {
       const [, whole, fraction] = parts;
@@ -138,24 +127,6 @@ function element(tag, content, css) {
   return node;
 }
 
-function paymentDates() {
-  const value = $('startDate').value;
-  if (!value) return [];
-  const parts = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
-  if (!parts) return [];
-  const [, day, month, year] = parts;
-  const start = new Date(year + '-' + month + '-' + day + 'T00:00:00Z');
-  if (!Number.isFinite(start.getTime()) || start.getUTCDate() !== Number(day)) return [];
-  const lastDay = start.getUTCDate();
-  const end = new Date(start);
-  end.setUTCDate(1);
-  end.setUTCMonth(end.getUTCMonth() + 24);
-  const endOfMonth = new Date(end);
-  endOfMonth.setUTCMonth(endOfMonth.getUTCMonth() + 1, 0);
-  end.setUTCDate(Math.min(lastDay, endOfMonth.getUTCDate()));
-  return [dates.format(start), dates.format(end)];
-}
-
 function renderReport(en = false) {
   const label = (ar, eng) => en ? eng : ar;
   const digits = value => {
@@ -188,10 +159,6 @@ function renderReport(en = false) {
     ['الرسوم الإدارية شاملة الضريبة', 'Administration fee including VAT', quote.admin + quote.vat],
     ['التكلفة فوق سعر السيارة', 'Cost above car price', quote.extra],
   ];
-  const payroll = number('payroll');
-  if (Number.isInteger(payroll) && payroll >= 1 && payroll <= 31) {
-    rows.push(['يوم ورود الراتب', 'Payroll day', String(payroll)]);
-  }
   rows.push(['إجمالي المدفوع', 'Total amount payable', quote.total, true]);
   for (const [ar, eng, value, emphasized] of rows) {
     const row = element('div', undefined, emphasized ? 'personal-installment-row' : '');
@@ -205,28 +172,22 @@ function renderReport(en = false) {
 
   const periods = element('div', undefined, 'periods-block');
   const output = element('div', undefined, 'periods-output');
-  const table = element('table', undefined, 'schedule desktop-schedule repayment-table repayment-list car-payments');
-  const columnsGroup = element('colgroup');
-  columnsGroup.append(element('col'), element('col'), element('col'));
-  table.append(columnsGroup);
+  const table = element('table', undefined, 'schedule desktop-schedule repayment-table car-payments');
   const headings = table.createTHead().insertRow();
-  for (const title of [label('الدفعة', 'Payment'), label('المبلغ', 'Amount'), label('الموعد', 'Due')]) {
+  for (const title of [label('الدفعة', 'Payment'), label('المبلغ', 'Amount')]) {
     const th = element('th', title);
     th.scope = 'col';
     headings.append(th);
   }
   const body = table.createTBody();
-  const [start, end] = paymentDates();
-  for (const [title, timing, value] of [
-    [label('الدفعة المقدمة', 'Down payment'), start || label('البداية', 'Start'), quote.upfront],
-    [label('الدفعة الأخيرة', 'Balloon payment'), end || label('24 شهرًا', '24 months'), quote.final],
+  for (const [title, value] of [
+    [label('الدفعة المقدمة', 'Down payment'), quote.upfront],
+    [label('الدفعة الأخيرة', 'Balloon payment'), quote.final],
   ]) {
     const row = body.insertRow();
     const valueCell = element('td', undefined, 'payment-cell');
-    const dateCell = element('td', undefined, 'duration-cell');
     appendAmount(valueCell, value);
-    dateCell.append(digits(timing));
-    row.append(element('td', title), valueCell, dateCell);
+    row.append(element('td', title), valueCell);
   }
   output.append(element('h3', label('الدفعات', 'Payments'), 'report-section-title'), table);
   periods.append(output);
@@ -320,7 +281,7 @@ function showAttachments() {
 $('identityPanel').addEventListener('submit', event => { event.preventDefault(); showCalculation(true); refresh(); });
 $('terms').addEventListener('submit', event => event.preventDefault());
 const clearFields = new Map();
-for (const id of ['advisor', 'phone', 'clientName', 'price', 'rate', 'insurance', 'startDate', 'payroll']) {
+for (const id of ['advisor', 'phone', 'clientName', 'price', 'rate', 'insurance']) {
   const field = $(id);
   const host = element('span', undefined, 'input-control');
   const name = field.labels[0].textContent.trim();
@@ -346,12 +307,6 @@ function syncClearFields() {
 
 syncClearFields();
 $('terms').addEventListener('input', refresh);
-$('example').addEventListener('click', () => {
-  Object.entries({price:'133,900', rate:'6.49', insurance:'10,000', startDate:'06-12-2022', payroll:'27'})
-    .forEach(([id, value]) => { $(id).value = value; });
-  syncClearFields();
-  refresh();
-});
 $('prepareShare').addEventListener('click', () => { dialog.showModal(); queuePdf(); });
 $('closeSharing').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', clearPdf);
