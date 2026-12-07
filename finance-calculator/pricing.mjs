@@ -1,5 +1,5 @@
 // مرجع المستخدم: IMG_3462.jpeg (الشخصي)، IMG_3473.jpeg (العقاري، مرجع أكتوبر الأحدث).
-// التحديث في هذا الملف فقط؛ لا تتغير النسب بحسب التاريخ أو اتصال خارجي.
+// تُحدّث جداول التسعير هنا حسب المراجع المعتمدة.
 export const pricingReference={
  personal:{
   privateA:[[3000,6.64,7.04,6.04],[5000,6.06,6.46,5.96],[8000,5.50,5.90,5.01],[10000,3.78,4.18,3.75],[20000,3.10,3.50,3.00],[25000,3.00,3.40,2.45],[40000,2.68,3.08,2.22],[70000,2.62,3.02,2.12]],
@@ -14,7 +14,7 @@ export const pricingReference={
   nonSaudi:[[5000,6.40,6.80,5.81],[8000,5.15,5.55,4.55],[10000,5.00,5.40,3.80],[20000,4.50,4.90,3.25],[25000,4.40,4.80,4.19],[40000,4.30,4.70,4.10],[70000,4.05,4.45,4.00]],
   nonSalaryBanker:[[8000,6.74,7.14,null],[10000,6.40,6.80,null],[20000,6.26,6.66,null],[40000,5.99,6.39,null]]
  },
- // العمود الأول Flat Rate؛ موحد للأنواع وفق تعليمات المستخدم.
+ // نسب العقاري المستخدمة في المسارات السابقة.
  mortgage:{months:[60,120,180,240,300,360],supported:[4.05,4.25,4.57,4.90,5.25,5.56],unsupported:[5.30,5.40,5.50,5.80,6.20,6.60],lienUnsupported:[5.90,6.15,6.40,6.65,7.15,7.40]}
 };
 export const personalClasses={privateA:{minimum:5000,months:60},privateB:{minimum:8000,months:48},privateC:{minimum:10000,months:36},unapproved:{minimum:15000,months:12}};
@@ -29,7 +29,12 @@ export function personalRate(sector,income,product='new'){
 }
 // Resident Flat rates supplied by the user in IMG_3670.jpeg; maximum 240 months.
 export const residentMortgageRates={months:[60,120,180,240],ready:[5.55,5.99,6.30,6.70],offplan:[5.05,5.49,5.80,6.20]};
-export function mortgageRate(months,support,property='ready',resident=false){
+// ديسمبر: عمود Flat% للعقاري الثابت، وغير المدعوم بتحويل الراتب.
+const decemberFixedMortgageRates={
+ supported:[4.10,4.12,4.17,4.20,4.25,4.30,4.34,4.40,4.45,4.50,4.60,4.65,4.70,4.80,4.85,4.90,5.00,5.10,5.15,5.20,5.30,5.35,5.40,5.45,5.50,5.55],
+ unsupported:[4.05,4.49,4.80,5.20,5.49,6.00]
+};
+export function mortgageRate(months,support,property='ready',resident=false,product){
  if(resident&&['ready','offplan'].includes(property)){
   const minimum=property==='ready'?24:1;
   if(!Number.isInteger(months)||months<minimum||months>240)throw Error('مدة تمويل المقيم '+(property==='ready'?'للشراء الجاهز من 24':'للبيع على الخارطة من 1')+' إلى 240 شهرًا، مع مراعاة الحد الأعلى للعمر.');
@@ -37,7 +42,19 @@ export function mortgageRate(months,support,property='ready',resident=false){
  }
  const table=pricingReference.mortgage;
  if(!Number.isInteger(months)||months<1||months>360)throw Error('أدخل مدة عقاري بين 1 و360 شهرًا.');
- return table[property!=='land'&&(support==='monthly'||support==='package')?'supported':property==='lien'?'lienUnsupported':'unsupported'][table.months.findIndex(max=>months<=max)];
+ const supported=property!=='land'&&(support==='monthly'||support==='package');
+ const band=table.months.findIndex(max=>months<=max);
+ if(product==='fixed'&&!resident){
+  if(months<24&&(supported||property==='ready'||property==='land')){
+   throw Error('تبدأ شرائح التسعير التلقائي لهذه الحالة من 24 شهرًا.');
+  }
+  if(supported){
+   const annualBand=Math.max(0,Math.ceil(months/12)-5);
+   return decemberFixedMortgageRates.supported[annualBand];
+  }
+  return decemberFixedMortgageRates.unsupported[band];
+ }
+ return table[supported?'supported':property==='lien'?'lienUnsupported':'unsupported'][band];
 }
 const cents=n=>Math.round((n+Number.EPSILON)*100)/100;
 export function financingDeductions(principal,product='personal',balance=0){
