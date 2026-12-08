@@ -14,7 +14,10 @@ function applyCompanyIdentity(){
   field.readOnly=true;
  }
 }
-if(companyMode)document.querySelector('.wordmark').href='?company=1';
+if(companyMode){
+ document.querySelector('.wordmark').href='?company=1';
+ document.querySelectorAll('[data-property]:not([data-property="ready"])').forEach(button=>button.remove());
+}
 applyCompanyIdentity();
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 function normalizeNumericValue(value,integer=false,precision=null){
@@ -376,6 +379,7 @@ function restoreUpdateDraft(draft){
  $('debts').replaceChildren();for(const values of (draft.debts||[]).slice(0,1)){addDebt();[...$('debts').children].at(-1).querySelectorAll('input').forEach((e,i)=>e.value=values[i]??'');}
  $('manualRows').replaceChildren();for(const values of (draft.draws??Array.from({length:4},()=>[])).slice(0,4)){addManual();[...$('manualRows').children].at(-1).querySelectorAll('input').forEach((e,i)=>e.value=values[i]??'');}
  Object.assign(state,draft.settings,{quote:null});
+ if(companyMode)state.property='ready';
  if(Object.hasOwn(draft.settings,'thirtyPercent')){
   state.resident=false;
   state.secondProperty=!!draft.settings.thirtyPercent;
