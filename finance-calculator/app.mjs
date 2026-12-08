@@ -4,6 +4,18 @@ import {stages,approvalDraws} from './draws.mjs?v=d697f464270110f1';
 import {ranks,validateBirth,hijriDate,gregorianToHijri,calculatePersonal,calculate,mortgageWindow,estimatePension,propertyFunding} from './engine.mjs?v=0b0ed707bc493807';
 import {prepareReport,downloadReport,shareReport,invalidateReport} from './pdf.mjs?v=2010e1a013c6bf5e';
 const $=id=>document.getElementById(id), num=id=>readAmount($(id).value);
+const companyMode=new URLSearchParams(window.location.search).get('company')==='1';
+const companyIdentity={advisor:'خالد الماطر',phone:'0550813332'};
+function applyCompanyIdentity(){
+ if(!companyMode)return;
+ for(const [id,value] of Object.entries(companyIdentity)){
+  const field=$(id);
+  field.value=value;
+  field.readOnly=true;
+ }
+}
+if(companyMode)document.querySelector('.wordmark').href='?company=1';
+applyCompanyIdentity();
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 function normalizeNumericValue(value,integer=false,precision=null){
  let digits=String(value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g,'');
@@ -325,7 +337,7 @@ $('sharingDialog').addEventListener('close',()=>{$('keyboardBar').hidden=true;})
 $('reportEnglish').onclick=()=>{const button=$('reportEnglish');button.setAttribute('aria-checked',String(button.getAttribute('aria-checked')!=='true'));prepareReport($('report'));};
 
 $('viewResult').onclick=()=>$('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
-$('newClient').onclick=()=>{$('reportEnglish').setAttribute('aria-checked','false');for(const id of ['manualTotalAmount','manualTotalProfit','settlement','approvalAmount','manualClientName','clientName','salary','birth','rate','basic','hire','credit','existingPayment','existingMonths','buildMonths','constructionPayment','propertyValue','extraDownPayment','advisor','request','secondRate','afterRate'])$(id).value='';resetNotes();$('extraDownPaymentField').open=false;state.convertedBirth=null;state.convertedHire=null;convertDate('hire');$('phone').value='0';$('personalTerm').value='60';$('termYears').value='';$('rank').value=Object.keys(ranks)[0];$('existingPersonal').checked=false;$('hasCards').checked=false;$('includePersonal').checked=true;$('useConstruction').checked=false;$('sector').value='civil';$('retirement').value='before';$('support').value='monthly';$('supportStatus').value='none';$('pilot').checked=false;$('debts').replaceChildren();$('manualRows').replaceChildren();for(let i=0;i<4;i++)addManual();Object.assign(state,{supportKind:'monthly',methodReady:{},lastSecondRate:null,lastAfterRate:null,rates:{personal:'',mortgage:''},methods:{personal:'max',fixed:'max',flex:'max'},requests:{personal:'',fixed:'',flex:''},afterDeduction:null,second:null,fixedBefore:null,fixedAfter:null,term:null,afterMonths:null,durationMode:'maximum',quote:null,property:'ready',secondProperty:false,resident:false,manualMode:'approval',personalTerm:60,personalKind:null,rateModes:{personal:'auto',mortgage:'auto'},manualRates:{personal:'',mortgage:''},settlements:{buyout:'',refinance:''}});document.querySelectorAll('[data-property]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.property==='ready'));document.querySelectorAll('[data-duration]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.duration==='maximum'));document.querySelectorAll('[data-personal-kind]').forEach(b=>b.setAttribute('aria-pressed',false));document.querySelectorAll('[data-draw-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.drawMode==='approval'));selectProduct('personal');$('sharingDialog').close();window.scrollTo({top:0,behavior:'smooth'});};
+$('newClient').onclick=()=>{$('reportEnglish').setAttribute('aria-checked','false');for(const id of ['manualTotalAmount','manualTotalProfit','settlement','approvalAmount','manualClientName','clientName','salary','birth','rate','basic','hire','credit','existingPayment','existingMonths','buildMonths','constructionPayment','propertyValue','extraDownPayment','advisor','request','secondRate','afterRate'])$(id).value='';resetNotes();$('extraDownPaymentField').open=false;state.convertedBirth=null;state.convertedHire=null;convertDate('hire');$('phone').value='0';applyCompanyIdentity();$('personalTerm').value='60';$('termYears').value='';$('rank').value=Object.keys(ranks)[0];$('existingPersonal').checked=false;$('hasCards').checked=false;$('includePersonal').checked=true;$('useConstruction').checked=false;$('sector').value='civil';$('retirement').value='before';$('support').value='monthly';$('supportStatus').value='none';$('pilot').checked=false;$('debts').replaceChildren();$('manualRows').replaceChildren();for(let i=0;i<4;i++)addManual();Object.assign(state,{supportKind:'monthly',methodReady:{},lastSecondRate:null,lastAfterRate:null,rates:{personal:'',mortgage:''},methods:{personal:'max',fixed:'max',flex:'max'},requests:{personal:'',fixed:'',flex:''},afterDeduction:null,second:null,fixedBefore:null,fixedAfter:null,term:null,afterMonths:null,durationMode:'maximum',quote:null,property:'ready',secondProperty:false,resident:false,manualMode:'approval',personalTerm:60,personalKind:null,rateModes:{personal:'auto',mortgage:'auto'},manualRates:{personal:'',mortgage:''},settlements:{buyout:'',refinance:''}});document.querySelectorAll('[data-property]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.property==='ready'));document.querySelectorAll('[data-duration]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.duration==='maximum'));document.querySelectorAll('[data-personal-kind]').forEach(b=>b.setAttribute('aria-pressed',false));document.querySelectorAll('[data-draw-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.drawMode==='approval'));selectProduct('personal');$('sharingDialog').close();window.scrollTo({top:0,behavior:'smooth'});};
 
 document.querySelectorAll('[data-draw-mode]').forEach(b=>b.onclick=()=>{state.manualMode=b.dataset.drawMode;document.querySelectorAll('[data-draw-mode]').forEach(v=>v.setAttribute('aria-pressed',v===b));update();});
 
@@ -344,7 +356,7 @@ $('startCalculation').onclick=()=>showCalculationPage(true);$('startCalculation'
 const resetClient=$('newClient').onclick;
 $('newClient').onclick=()=>{$('reportEnglish').setAttribute('aria-checked','false');resetClient();showCalculationPage(false);$('clientName').focus();};
 
-const keyboardSelector='input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=hidden]),textarea,select';let keyboardInput=null;
+const keyboardSelector='input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=hidden]),textarea,select';let keyboardInput=null;
 function showKeyboardControl(input){if(input.id==='phone'){if(!input.value)input.value='0';if(input.value==='0')input.setSelectionRange(1,1);}keyboardInput=input;const bar=$('keyboardBar');const host=input.closest('dialog')||document.body;if(bar.parentElement!==host)host.append(bar);bar.hidden=false;positionKeyboardBar();}
 document.addEventListener('focusin',e=>{if(e.target.matches(keyboardSelector))showKeyboardControl(e.target);else if(e.target!==$('keyboardDone'))$('keyboardBar').hidden=true;});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement?.matches(keyboardSelector)&&document.activeElement!==$('keyboardDone'))$('keyboardBar').hidden=true;},0));
@@ -379,7 +391,7 @@ function restoreUpdateDraft(draft){
  for(const [selector,key,value] of [['[data-product]','product',state.product],['[data-property]','property',state.property],['[data-method]','method',state.methods[state.product]||'max'],['[data-duration]','duration',state.durationMode],['[data-draw-mode]','drawMode',state.manualMode],['[data-personal-kind]','personalKind',state.personalKind]])document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===value));
  if(!draft.fields.some(f=>f.id==='supportStatus')){$('supportStatus').value=$('support').value==='none'?'none':'supported';state.supportKind=['monthly','package'].includes($('support').value)?$('support').value:'monthly';}
  if($('supportStatus').value==='supported'&&!['monthly','package'].includes($('support').value)){$('support').value='monthly';state.supportKind='monthly';}
- document.querySelectorAll('input[data-number],input[data-percentage]').forEach(normalizeNumericField);if(!$('phone').value)$('phone').value='0';update();showCalculationPage(!!state.calculationOpen);window.requestAnimationFrame(()=>window.scrollTo({top:draft.scroll||0}));
+ document.querySelectorAll('input[data-number],input[data-percentage]').forEach(normalizeNumericField);if(!$('phone').value)$('phone').value='0';applyCompanyIdentity();update();showCalculationPage(!!state.calculationOpen);window.requestAnimationFrame(()=>window.scrollTo({top:draft.scroll||0}));
 }
 if(typeof window.addEventListener==='function')installUpdates({capture:captureUpdateDraft,restore:restoreUpdateDraft});
 
