@@ -283,7 +283,7 @@ function flexibleRequest(result,x){
  const variableTotal=band.reduce((sum,r)=>sum+r.payment*(r.end-r.start+1),0),lockedTotal=result.total-variableTotal;
  const factor=x.type==='self'?x.draws.reduce((sum,d)=>sum+d.share/100*(1+x.margin/100*(result.months-d.month+1)/12),0):1+x.margin/100*result.months/12;
  const scale=x.flexMethod==='amount'?(request*factor-lockedTotal)/variableTotal:request/band[0].payment;
- if(!Number.isFinite(scale)||scale<=0)throw Error(result.retired?'المبلغ المطلوب أقل من الأقساط الثابتة للفترة الأولى وما بعد التقاعد.':'المبلغ المطلوب أقل من الأقساط الثابتة للفترة الأولى.');
+ if(!Number.isFinite(scale)||scale<=0)throw Error('المبلغ المطلوب أقل من الأقساط الثابتة للفترة الأولى وما بعد التقاعد.');
  if(scale>1+1e-10)throw Error('القيمة المطلوبة تتجاوز الحد المتاح للفترة الثانية.');
  const rows=result.rows.map(r=>adjustable(r)?{...r,payment:r.payment*scale}:{...r});
  const total=lockedTotal+variableTotal*scale;
@@ -301,8 +301,7 @@ export function mortgageWindow(x){
  const workLeft=alreadyRetired?0:Math.max(0,x.birthHijri?Math.floor((retirementAge-adjustedAge)*12+1e-9)-2:monthsBetween(x.today,retireDate));
  const toMaximumAge=x.resident?monthsBetween(x.today,ageDates(x,55)):x.birthHijri?Math.floor((75-adjustedAge)/365.2425*354.367*12):monthsBetween(x.today,ageDates(x,75));
  if(x.resident&&toMaximumAge<1)throw Error('يجب ألا يتجاوز عمر المقيم 55 سنة عند سداد آخر قسط؛ لا توجد مدة تمويل متاحة.');
- const canExtend=x.type!=='land'&&(x.support==='monthly'||x.support==='package')&&x.after;
- const maxMonths=Math.min(x.resident?240:360,Math.max(0,toMaximumAge),(alreadyRetired||canExtend)?360:workLeft);
+ const maxMonths=Math.min(x.resident?240:360,Math.max(0,toMaximumAge),(alreadyRetired||x.after)?360:workLeft);
  return {retirementAge,alreadyRetired,retireDate,workLeft,maxMonths};
 }
 const mortgageMinimumMessage='الحد الأدنى لمبلغ التمويل العقاري هو 200,000 ريال.';
@@ -327,11 +326,7 @@ export function calculate(x) {
  if(retired&&!alreadyRetired&&x.pension==null&&(!x.hire||x.hire<=x.birth||x.hire>x.today||x.hire>retireDate||!x.basic)) throw Error('أدخل الراتب الأساسي وتاريخ التعيين لحساب مرحلة التقاعد.');
  const {service,pension}=estimatePension(x);
  if(retired&&pension<=0) throw Error('أدخل راتبًا تقاعديًا صالحًا.');
- const afterCap=cap(pension,x.support),afterRate=retired?(x.afterDeduction??afterCap):afterCap;
- if(retired){
-  if(!Number.isFinite(afterRate)||afterRate<=0)throw Error('أدخل نسبة استقطاع صالحة لما بعد التقاعد.');
-  if(afterRate>afterCap)throw Error('استقطاع ما بعد التقاعد يتجاوز السقف '+afterCap+'%.');
- }
+ const afterCap=cap(pension,x.support),afterRate=x.afterDeduction??afterCap;if(!Number.isFinite(afterRate)||afterRate<=0)throw Error('أدخل نسبة استقطاع صالحة لما بعد التقاعد.');if(afterRate>afterCap)throw Error('استقطاع ما بعد التقاعد يتجاوز السقف '+afterCap+'%.');
  const credit=x.credit*.05;
  const external=m=>activeDebt(x.debts,m);
  const personal=x.personalMonths ? (x.personal??Math.max(0,x.income*(alreadyRetired?.25:.3333)-Math.max(...Array.from({length:x.personalMonths},(_,i)=>external(i+1)))-credit)):0;
