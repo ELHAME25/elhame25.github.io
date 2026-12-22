@@ -1,4 +1,4 @@
-import {installUpdates} from './updates.mjs?v=50e6fde898dca20e';
+import {installUpdates} from './updates.mjs?v=717b359a4ff031c5';
 import {personalRate,mortgageRate,financingDeductions,personalClasses} from './pricing.mjs?v=c762c1aec6418e65b';
 import {stages,approvalDraws} from './draws.mjs?v=d697f464270110f1';
 import {ranks,validateBirth,hijriDate,gregorianToHijri,calculatePersonal,calculate,mortgageWindow,estimatePension,propertyFunding} from './engine.mjs?v=0b0ed707bc493807';
@@ -368,34 +368,10 @@ function finishKeyboard(){keyboardInput?.blur();if(document.activeElement?.match
 $('keyboardDone').onpointerdown=e=>e.preventDefault();$('keyboardDone').onpointerup=finishKeyboard;$('keyboardDone').onclick=finishKeyboard;$('keyboardDone').ontouchend=e=>{e.preventDefault();finishKeyboard();};
 if(window.visualViewport){window.visualViewport.addEventListener('resize',positionKeyboardBar);window.visualViewport.addEventListener('scroll',positionKeyboardBar);}
 
-function captureUpdateDraft(){
- const fields=[...document.querySelectorAll('input[id],select[id],textarea[id]')].map(e=>({id:e.id,value:e.value,checked:e.checked}));
- const rows=id=>[...$(id).children].map(row=>[...row.querySelectorAll('input')].map(e=>e.value));
- const {quote,reportInView,...settings}=state;
- return {fields,notes:[...$('noteRows').querySelectorAll('input')].map(input=>input.value),debts:rows('debts'),draws:rows('manualRows'),settings,scroll:window.scrollY};
+function hasInProgressCalculation() {
+ return state.calculationOpen || [$('advisor'), $('phone'), $('clientName')].some(field =>
+  !field.readOnly && field.value.trim() !== '' && field.value !== '0'
+ );
 }
-function restoreUpdateDraft(draft){
- if(!draft||!Array.isArray(draft.fields)||!draft.settings)return;
- $('debts').replaceChildren();for(const values of (draft.debts||[]).slice(0,1)){addDebt();[...$('debts').children].at(-1).querySelectorAll('input').forEach((e,i)=>e.value=values[i]??'');}
- $('manualRows').replaceChildren();for(const values of (draft.draws??Array.from({length:4},()=>[])).slice(0,4)){addManual();[...$('manualRows').children].at(-1).querySelectorAll('input').forEach((e,i)=>e.value=values[i]??'');}
- Object.assign(state,draft.settings,{quote:null});
- if(companyMode)state.property='ready';
- if(Object.hasOwn(draft.settings,'thirtyPercent')){
-  state.resident=false;
-  state.secondProperty=!!draft.settings.thirtyPercent;
- }else{
-  state.resident=!!draft.settings.resident;
-  state.secondProperty=!state.resident&&!!draft.settings.secondProperty;
- }
- delete state.thirtyPercent;
- state.methods.flex??='max';state.requests.flex??='';
- resetNotes(draft.notes??(draft.fields.find(f=>f.id==='notes')?.value||'').split(/\r?\n/));
- for(const f of draft.fields){const e=$(f.id);if(e){e.value=f.value;if(e.type==='checkbox'||e.type==='radio')e.checked=!!f.checked;}}
- convertDate('birth');convertDate('hire');
- for(const [selector,key,value] of [['[data-product]','product',state.product],['[data-property]','property',state.property],['[data-method]','method',state.methods[state.product]||'max'],['[data-duration]','duration',state.durationMode],['[data-draw-mode]','drawMode',state.manualMode],['[data-personal-kind]','personalKind',state.personalKind]])document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===value));
- if(!draft.fields.some(f=>f.id==='supportStatus')){$('supportStatus').value=$('support').value==='none'?'none':'supported';state.supportKind=['monthly','package'].includes($('support').value)?$('support').value:'monthly';}
- if($('supportStatus').value==='supported'&&!['monthly','package'].includes($('support').value)){$('support').value='monthly';state.supportKind='monthly';}
- document.querySelectorAll('input[data-number],input[data-percentage]').forEach(normalizeNumericField);if(!$('phone').value)$('phone').value='0';applyCompanyIdentity();update();showCalculationPage(!!state.calculationOpen);window.requestAnimationFrame(()=>window.scrollTo({top:draft.scroll||0}));
-}
-if(typeof window.addEventListener==='function')installUpdates({capture:captureUpdateDraft,restore:restoreUpdateDraft});
+if (typeof window.addEventListener === 'function') installUpdates({hasInProgressCalculation});
 
