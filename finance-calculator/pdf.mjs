@@ -1,4 +1,4 @@
-import {localizedReport} from './report-language.mjs?v=ce2cfc4165a2e1a4';
+import {localizedReport} from './report-language.mjs?v=46f2b0ac3ce266a9';
 const encoder=new TextEncoder();
 const width=842,height=595,margin=26,scale=2;
 let prepared=null;
@@ -15,7 +15,7 @@ function drawPages(report){
  const labelSize=12,valueSize=12;
  const lineCount=(text,w,size,bold=false)=>{font(size,bold);return wrap(text,w-12).length;};
  const table=(el,x,y,w)=>{if(!el)return y;const rows=[...el.querySelectorAll('tr')],hasHeader=!!el.querySelector('thead');let yy=y;for(let j=0;j<rows.length;j++){const cells=[...rows[j].children];const weights=el.matches('.repayment-list')?[.52,.30,.18]:el.matches('.constructionRules')&&cells.length===4?[.12,.12,.48,.28]:el.matches('.desktop-schedule')&&!report.querySelector('.draw-report-columns')&&cells.length>2?[.28,...Array(cells.length-1).fill(.72/(cells.length-1))]:cells.map(()=>1/cells.length);const widths=weights.map(v=>v*w);font(9);const vals=cells.map(c=>(c.querySelector('.period-name')?.textContent||c.textContent.trim()).replace(/ريال/g,''));const numeric=cells.map((c,i)=>c.tagName==="TD"&&(!!c.querySelector(".amount")||c.classList.contains("payment-cell")||/^[\d,.%\s]+$/.test(vals[i])));const h=Math.max(j===0&&hasHeader?30:25,...vals.map((v,i)=>lineCount(v,widths[i],numeric[i]?valueSize:labelSize,j===0&&hasHeader||rows[j].classList.contains("period-total"))*13+10));let edge=en?x:x+w;cells.forEach((c,i)=>{if(!en)edge-=widths[i];cell(vals[i],edge,yy,widths[i],h,j===0&&hasHeader||rows[j].classList.contains('period-total')?'#eff5f7':'',numeric[i]?valueSize:labelSize,j===0&&hasHeader||rows[j].classList.contains("period-total"),c.classList.contains('payment-cell')||c.classList.contains('duration-cell')||!!c.querySelector('.amount')||/^[\d,.%\s]+$/.test(vals[i])?'center':align);if(en)edge+=widths[i];});yy+=h;}return yy;};
- fresh();font(16,true);write(report.querySelector('.reportHead h2')?.textContent||'حسبة العميل / ـة :' ,width/2,34,'center','#008d8c');font(9);write(onePage?'':report.querySelector('.product-title')?.textContent||'',width/2,53,'center','#857b96');
+ fresh();font(16,true);write(report.querySelector('.reportHead h2')?.textContent||'العرض المبدئي للعميل / ـة :' ,width/2,34,'center','#008d8c');font(9);write(onePage?'':report.querySelector('.product-title')?.textContent||'',width/2,53,'center','#857b96');
  const metrics=[...report.querySelectorAll('.resultMetrics>div')];const stacked=!!report.querySelector('.periods-block');const x=stacked||en?margin:width/2+12,w=stacked?width-margin*2:width/2-margin-12;let rightY=72;
  const metricHeight=Math.min(23,Math.max(18,455/Math.max(1,metrics.length)));
  for(let i=0;i<metrics.length;i++){
@@ -62,8 +62,8 @@ function drawPages(report){
 function reportTitle(report){
  const en=report.lang==='en';
  const heading=report.querySelector('.reportHead h2')?.textContent||'';
- const name=heading.replace(/^Client Financing Summary:\s*/u,'').replace(/^حسبة العميل\s*(?:\/\s*ـة)?\s*[:：]?\s*/u,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim();
- return (en?'Client Financing Summary':'حسبة العميل')+(name?' '+name:'');
+ const name=heading.replace(/^(?:Client Financing Summary|Preliminary Financing Offer):\s*/u,'').replace(/^(?:حسبة العميل|العرض المبدئي للعميل)\s*(?:\/\s*ـة)?\s*[:：]?\s*/u,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim();
+ return (en?'Preliminary Financing Offer':'العرض المبدئي للعميل')+(name?' '+name:'');
 }
 function pdfText(text){return '<FEFF'+text.split('').map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('')+'>';}
 function pdfBlob(pages,title){
@@ -114,3 +114,4 @@ export async function shareReport(report){
  if(!prepared)return;
  try{await navigator.share({title:prepared.title,files:[new File([prepared.blob],prepared.title+'.pdf',{type:'application/pdf'})]});}catch(e){if(e.name!=='AbortError')downloadReport(report);}
 }
+

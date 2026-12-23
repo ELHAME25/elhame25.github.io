@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-release="20261222-reinstatement">
+<html lang="ar" dir="rtl" data-release="20261223-primary-preliminary-offer">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>حاسبة التمويل</title>
-<link rel="stylesheet" href="style.css?v=9704950ff3fe674f">
+<link rel="stylesheet" href="style.css?v=4afa4358b94cc86d">
 <link rel="icon" type="image/svg+xml" href="/independent-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#230871">
@@ -46,7 +46,7 @@
 <div class="property-tabs" aria-label="نوع العقار"><button type="button" data-property="ready" aria-pressed="true">شراء جاهز</button><button type="button" data-property="offplan" aria-pressed="false">بيع على الخارطة</button><button type="button" data-property="self" aria-pressed="false">بناء ذاتي</button><button type="button" data-property="lien" aria-pressed="false">رهن عقاري</button><button type="button" data-property="land" aria-pressed="false">شراء أرض</button></div>
 <div class="config-grid">
 <div id="retirementField" class="choice-field"><span id="retirementChoiceTitle">خيار التمويل</span><select id="retirement" hidden><option value="before">حتى التقاعد</option><option value="after">بعد التقاعد</option></select><div class="choice-buttons" role="group" aria-labelledby="retirementChoiceTitle"><button type="button" data-choice-target="retirement" data-choice-value="before" aria-pressed="true">حتى التقاعد</button><button type="button" data-choice-target="retirement" data-choice-value="after" aria-pressed="false">بعد التقاعد</button></div></div>
-<div id="supportKindField" class="choice-field"><span id="supportChoiceTitle">نوع الدعم</span><select id="support" hidden><option value="monthly">دعم شهري</option><option value="package">باقة الدفعة المقدمة</option></select><div class="choice-buttons" role="group" aria-labelledby="supportChoiceTitle"><button type="button" data-choice-target="support" data-choice-value="monthly" aria-pressed="true">دعم شهري</button><button type="button" data-choice-target="support" data-choice-value="package" aria-pressed="false">باقة الدفعة المقدمة</button></div></div>
+<div id="supportKindField" class="choice-field"><span id="supportChoiceTitle">اختر نوع الدعم</span><select id="support" hidden><option value="" selected disabled>اختر نوع الدعم</option><option value="monthly">دعم شهري</option><option value="package">باقة الدفعة المقدمة</option></select><div class="choice-buttons" role="group" aria-labelledby="supportChoiceTitle"><button type="button" data-choice-target="support" data-choice-value="monthly" aria-pressed="false">دعم شهري</button><button type="button" data-choice-target="support" data-choice-value="package" aria-pressed="false">باقة الدفعة المقدمة</button></div></div>
 </div>
 
 <div class="config-grid duration-inputs"><label class="duration-years">مدة التمويل<select id="termYears"><option value="">المدة القصوى</option></select></label><label>المدة بالأشهر<input id="term" type="text" min="1" max="360" inputmode="numeric" data-number="integer" dir="ltr" lang="en" autocomplete="off"></label></div><p id="durationSummary" class="duration-breakdown" hidden></p>
@@ -81,6 +81,8 @@
 
 </section>
 </section></main><div id="quickResult" class="quick-result" hidden><div><span id="quickLabel">التمويل</span><strong id="quickAmount"></strong></div><div><span>المدة</span><strong id="quickMonths"></strong></div><button id="viewResult" type="button">عرض الحسبة <span>←</span></button></div><dialog id="sharingDialog"><div class="panel-heading"><h2>مشاركة الملف</h2><button type="button" id="closeSharing" class="text-button">إغلاق</button></div><div class="sharing-language"><span>لغة التقرير</span><button id="reportEnglish" type="button" class="support-switch" role="switch" aria-checked="false" aria-label="English"><span>English</span><span class="switch-track" aria-hidden="true"></span></button></div><fieldset class="sharing-notes"><legend>الملاحظات</legend><div id="noteRows"></div><button id="addNote" class="text-button" type="button">إضافة ملاحظة</button></fieldset><div class="result-actions"><a id="openPdf" hidden target="_blank" rel="noopener">فتح PDF</a><button type="button" id="sharePdf" class="secondary-button" hidden>مشاركة التقرير</button><button type="button" class="primary-button" id="download">تنزيل PDF<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg></button></div></dialog>
+<p class="calculator-disclaimer" role="note">مخرجات الحاسبة مبدئية وغير ملزمة، وتعتمد على المعلومات المقدمة من العميل، ولا تعد موافقة نهائية على التمويل.</p>
 <footer class="site-footer">إعـداد : خالـد الماطــر<br><bdi>7008068</bdi><button type="button" id="updateApp" class="text-button update-app">↻ تحديث التطبيق</button></footer>
-<script type="module" src="app.mjs?v=d8a176209015bb40"></script>
+<script type="module" src="app.mjs?v=ee728deeba5abe3f"></script>
 <div id="keyboardBar" class="keyboard-bar" hidden><button id="keyboardDone" type="button">تم ✓</button></div></body></html>
+
