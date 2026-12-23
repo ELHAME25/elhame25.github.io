@@ -331,3 +331,28 @@ label .birth-hint{display:block;font-size:10px;line-height:1.5;font-weight:400;c
  .client-grid.military-mortgage:has(#supportStatusField:not([hidden]))>#rateField{grid-column:1 / -1!important;grid-row:5}
 }
 
+/* Calm, readable independent-site notice on the calculator. */
+body > .independent-site-notice {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px max(20px, calc((100% - 760px) / 2));
+  background: #f3f7f7;
+  color: #4d6268;
+  border: 0;
+  border-bottom: 1px solid #d7e5e5;
+  font-family: Arabic, Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.9;
+  text-align: center;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+@media (max-width: 600px) {
+  body > .independent-site-notice {
+    padding: 10px 20px;
+    font-size: 12px;
+    line-height: 1.9;
+  }
+}
