@@ -301,3 +301,7 @@ footer small{margin-right:auto;font-size:9px}
   .terms-row>b:nth-of-type(3):before{content:"الاسترداد الإضافي"}
   .terms-row>b:nth-of-type(4):before{content:"الحد الأدنى للحجز النقدي"}
 }
+
+/* Keep the author credit centered within the header. */
+.topbar .topbar-inner{position:relative}
+.topbar .internal-label{position:absolute;left:50%;transform:translateX(-50%);margin:0;max-width:calc(100% - 32px);text-align:center;white-space:nowrap}
