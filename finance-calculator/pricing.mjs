@@ -125,8 +125,8 @@ export function fixedMortgagePricing(months,support,property='ready',resident=fa
  return {flat:row[2],eir:row[3],minimumMonths:Math.max(minimum,row[0]),maximumMonths:row[1],reference:key};
 }
 export function mortgageRate(months,support,property='ready',resident=false,product,options){
- // إبقاء مسار 2 في 1 بالكامل وفق طلب المستخدم.
- if(product!=='fixed')return legacyMortgageRate(months,support,property,resident,product);
+ // الثابت والمرن يعتمدان جدول النسب نفسه بحسب المدة ونوع الدعم.
+ if(!['fixed','flex'].includes(product))return legacyMortgageRate(months,support,property,resident,product);
  if(resident){
   if(!residentMortgageProperties.includes(property))throw Error('تمويل المقيم متاح للشراء الجاهز والبيع على الخارطة.');
   if(months>240)throw Error('المدة القصوى للمقيم 240 شهرًا، مع مراعاة الحد الأعلى للعمر.');

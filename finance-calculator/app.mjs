@@ -1,7 +1,7 @@
 import {installUpdates} from './updates.mjs?v=717b359a4ff031c5';
-import {personalRate,mortgageRate,financingDeductions,personalClasses} from './pricing.mjs?v=fcde2bf09396d863';
+import {personalRate,mortgageRate,financingDeductions,personalClasses} from './pricing.mjs?v=880198fa289d20ce';
 import {stages,approvalDraws} from './draws.mjs?v=d697f464270110f1';
-import {ranks,validateBirth,hijriDate,gregorianToHijri,calculatePersonal,calculate,mortgageWindow,estimatePension,propertyFunding} from './engine.mjs?v=c80b5be68405861a';
+import {ranks,validateBirth,hijriDate,gregorianToHijri,calculatePersonal,calculate,mortgageWindow,estimatePension,propertyFunding} from './engine.mjs?v=37bc5ff3af04c514';
 import {prepareReport,downloadReport,shareReport,invalidateReport} from './pdf.mjs?v=77a6d95346d8c9fb';
 const $=id=>document.getElementById(id), num=id=>readAmount($(id).value);
 const companyMode=new URLSearchParams(window.location.search).get('company')==='1';
