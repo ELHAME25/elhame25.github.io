@@ -29,12 +29,8 @@ export function personalRate(sector,income,product='new'){
 }
 // Resident Flat rates supplied by the user in IMG_3670.jpeg; maximum 240 months.
 export const residentMortgageRates={months:[60,120,180,240],ready:[5.55,5.99,6.30,6.70],offplan:[5.05,5.49,5.80,6.20]};
-// ديسمبر: عمود Flat% للعقاري الثابت، وغير المدعوم بتحويل الراتب.
-const decemberFixedMortgageRates={
- supported:[4.10,4.12,4.17,4.20,4.25,4.30,4.34,4.40,4.45,4.50,4.60,4.65,4.70,4.80,4.85,4.90,5.00,5.10,5.15,5.20,5.30,5.35,5.40,5.45,5.50,5.55],
- unsupported:[4.05,4.49,4.80,5.20,5.49,6.00]
-};
-export function mortgageRate(months,support,property='ready',resident=false,product){
+export const residentMortgageProperties=['ready','offplan'];
+function legacyMortgageRate(months,support,property='ready',resident=false,product){
  if(resident&&['ready','offplan'].includes(property)){
   const minimum=property==='ready'?24:1;
   if(!Number.isInteger(months)||months<minimum||months>240)throw Error('مدة تمويل المقيم '+(property==='ready'?'للشراء الجاهز من 24':'للبيع على الخارطة من 1')+' إلى 240 شهرًا، مع مراعاة الحد الأعلى للعمر.');
@@ -44,16 +40,6 @@ export function mortgageRate(months,support,property='ready',resident=false,prod
  if(!Number.isInteger(months)||months<1||months>360)throw Error('أدخل مدة عقاري بين 1 و360 شهرًا.');
  const supported=property!=='land'&&(support==='monthly'||support==='package');
  const band=table.months.findIndex(max=>months<=max);
- if(product==='fixed'&&!resident){
-  if(months<24&&(supported||property==='ready'||property==='land')){
-   throw Error('تبدأ شرائح التسعير التلقائي لهذه الحالة من 24 شهرًا.');
-  }
-  if(supported){
-   const annualBand=Math.max(0,Math.ceil(months/12)-5);
-   return decemberFixedMortgageRates.supported[annualBand];
-  }
-  return decemberFixedMortgageRates.unsupported[band];
- }
  return table[supported?'supported':property==='lien'?'lienUnsupported':'unsupported'][band];
 }
 const cents=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -62,4 +48,88 @@ export function financingDeductions(principal,product='personal',balance=0){
  const fee=cents(Math.min(principal*(product==='personal'?.005:.01),product==='personal'?2500:5000));
  const vat=cents(fee*.15),charges=cents(fee+vat),afterFees=product==='personal'?cents(principal-charges):principal;
  return {fee,vat,charges,afterFees,feesPaidSeparately:product!=='personal',balance,netCash:cents(afterFees-balance)};
+}
+
+// مرجع العقاري: «هوامش الربح عقاري تحديث ديسمبر» المرفق بتاريخ 2026-12-20.
+// كل صف: [بداية الأشهر، نهاية الأشهر، Flat%، EIR%]. النسبة المستخدمة بالحسبة هي Flat.
+export const decemberMortgageReference = {
+ supportedPurchase: [
+  [24,60,4.22,7.60],[61,72,4.26,7.57],[73,84,4.30,7.58],
+  [85,96,4.35,7.57],[97,108,4.39,7.58],[109,120,4.44,7.59],
+  [121,132,4.50,7.58],[133,144,4.56,7.61],[145,156,4.62,7.62],
+  [157,168,4.69,7.63],[169,180,4.75,7.71],[181,192,4.82,7.72],
+  [193,204,4.90,7.72],[205,216,4.96,7.80],[217,228,5.04,7.81],
+  [229,240,5.11,7.82],[241,252,5.18,7.89],[253,264,5.25,7.96],
+  [265,276,5.33,7.97],[277,288,5.39,7.98],[289,300,5.46,8.05],
+  [301,312,5.53,8.06],[313,324,5.59,8.06],[325,336,5.66,8.07],
+  [337,348,5.72,8.08],[349,360,5.79,8.09]
+ ],
+ supportedConstruction: [
+  [24,60,4.72,8.67],[61,72,4.76,8.66],[73,84,4.80,8.64],
+  [85,96,4.85,8.63],[97,108,4.89,8.60],[109,120,4.94,8.60],
+  [121,132,5.00,8.60],[133,144,5.06,8.61],[145,156,5.12,8.61],
+  [157,168,5.19,8.64],[169,180,5.25,8.64],[181,192,5.32,8.66],
+  [193,204,5.40,8.70],[205,216,5.46,8.70],[217,228,5.54,8.74],
+  [229,240,5.61,8.76],[241,252,5.68,8.78],[253,264,5.75,8.80],
+  [265,276,5.83,8.83],[277,288,5.89,8.84],[289,300,5.96,8.87],
+  [301,312,6.03,8.89],[313,324,6.09,8.90],[325,336,6.16,8.92],
+  [337,348,6.22,8.94],[349,360,6.29,8.96]
+ ],
+ unsupportedTransfer: [
+  [1,60,4.25,7.86],[61,120,4.65,8.14],[121,180,4.95,8.21],
+  [181,240,5.35,8.42],[241,300,5.65,8.48],[301,360,6.15,8.80]
+ ],
+ unsupportedNoTransfer: [
+  [1,60,4.70,8.64],[61,120,5.15,8.92],[121,180,5.45,8.92],
+  [181,240,5.85,9.07],[241,300,6.15,9.10],[301,360,6.65,9.38]
+ ],
+ unsupportedRefinanceNoTransfer: [
+  [1,60,5.20,9.50],[61,120,5.65,9.69],[121,180,5.95,9.62],
+  [181,240,6.35,9.71],[241,300,6.65,9.70],[301,360,7.15,9.95]
+ ],
+ residentPurchase: [
+  [1,60,5.25,9.58],[61,120,5.65,9.69],[121,180,5.95,9.62],
+  [181,240,6.35,9.71],[241,300,6.65,9.70],[301,360,7.15,9.95]
+ ],
+ residentOffplan: [
+  [1,60,5.75,10.43],[61,120,6.15,10.44],[121,180,6.45,10.30],
+  [181,240,6.85,10.34],[241,300,7.15,10.29],[301,360,7.65,10.51]
+ ]
+};
+// تصنيف شراء المديونية مستقل عن إعادة التمويل.
+// الملف يذكر 24 شهرًا للشراء من طرف ثالث بتحويل الراتب، و1 لبقية غير المدعوم.
+export function fixedMortgagePricing(months,support,property='ready',resident=false,{salaryTransfer=true,transaction='purchase'}={}){
+ if(!['ready','land','self','offplan','lien'].includes(property))throw Error('نوع العقار غير معروف في مرجع التسعير.');
+ if(!['purchase','buyout','refinance'].includes(transaction))throw Error('نوع عملية التمويل غير معروف في مرجع التسعير.');
+ const supported=property!=='land'&&['monthly','package'].includes(support);
+ const purchase=['ready','land'].includes(property)&&transaction==='purchase';
+ let key,minimum=1;
+ if(resident){
+  if(!salaryTransfer)throw Error('نسبة المقيم بدون تحويل الراتب غير واردة في المرجع.');
+  if(!residentMortgageProperties.includes(property)||transaction==='refinance')throw Error('لا توجد نسبة مطابقة للمقيم في المرجع لهذه الحالة.');
+  key=property==='offplan'?'residentOffplan':'residentPurchase';
+  minimum=purchase?24:1;
+ }else if(supported){
+  if(transaction==='refinance')throw Error('نسبة إعادة التمويل المدعوم غير واردة في المرجع.');
+  key=['self','offplan'].includes(property)?'supportedConstruction':'supportedPurchase';
+  minimum=24;
+ }else{
+  key=transaction==='buyout'?'unsupportedTransfer':
+   transaction==='refinance'?(salaryTransfer?'unsupportedNoTransfer':'unsupportedRefinanceNoTransfer'):
+   salaryTransfer?'unsupportedTransfer':'unsupportedNoTransfer';
+  minimum=purchase&&salaryTransfer?24:1;
+ }
+ if(!Number.isInteger(months)||months<minimum||months>360)throw Error('تبدأ شرائح التسعير لهذه الحالة من '+minimum+' إلى 360 شهرًا.');
+ const row=decemberMortgageReference[key].find(([from,to])=>months>=from&&months<=to);
+ if(!row)throw Error('لا توجد نسبة مطابقة لمدة التمويل في المرجع.');
+ return {flat:row[2],eir:row[3],minimumMonths:Math.max(minimum,row[0]),maximumMonths:row[1],reference:key};
+}
+export function mortgageRate(months,support,property='ready',resident=false,product,options){
+ // إبقاء مسار 2 في 1 بالكامل وفق طلب المستخدم.
+ if(product!=='fixed')return legacyMortgageRate(months,support,property,resident,product);
+ if(resident){
+  if(!residentMortgageProperties.includes(property))throw Error('تمويل المقيم متاح للشراء الجاهز والبيع على الخارطة.');
+  if(months>240)throw Error('المدة القصوى للمقيم 240 شهرًا، مع مراعاة الحد الأعلى للعمر.');
+ }
+ return fixedMortgagePricing(months,support,property,resident,options).flat;
 }
